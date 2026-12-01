@@ -7,13 +7,8 @@ function t(message, values = {}) {
   return translated.replace(/\{(\w+)\}/g, (_, key) => String(values[key]));
 }
 
-function updateSettingsLink() {
-  document.getElementById('aiSettingsLink').href = 'http://127.0.0.1:8787/settings?theme=' + theme + '&lang=' + languageSelect.value;
-}
-
 function applyLanguage() {
   document.documentElement.lang = languageSelect.value;
-  updateSettingsLink();
   document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = t(el.dataset.i18n); });
   for (const attr of ['aria-label', 'aria-description', 'title', 'placeholder']) {
     document.querySelectorAll(`[data-i18n-${attr}]`).forEach(el => {
@@ -322,7 +317,6 @@ const aiRegenerate = document.getElementById('btnRegenerateAiWrap');
 const aiClear = document.getElementById('btnClearAiWrap');
 const aiProviderSelect = document.getElementById('aiProviderSelect');
 const aiStatus = document.getElementById('aiStatus');
-const localAi = location.origin === 'http://127.0.0.1:8787';
 const providerPreference = 'line-msg-width-sim:ai-provider';
 let aiProviders = [];
 let aiResult;
@@ -336,27 +330,20 @@ function setAiStatus(message, values) {
   aiStatus.textContent = t(message, values);
 }
 
-async function loadAiProviders() {
-  aiProviderSelect.hidden = false;
-  setAiStatus('正在讀取 AI 設定…');
-  try {
-    const response = await fetch('/api/providers');
-    if (!response.ok) throw new Error();
-    aiProviders = await response.json();
-    aiProviderSelect.replaceChildren(new Option(t('選擇 AI 服務'), ''));
-    for (const provider of aiProviders) {
-      const option = new Option(provider.label + ' · ' + (provider.model || t('未設定')), provider.id);
-      option.disabled = !provider.model;
-      aiProviderSelect.add(option);
-    }
-    try {
-      const saved = localStorage.getItem(providerPreference);
-      if (aiProviders.some(provider => provider.id === saved && provider.model)) aiProviderSelect.value = saved;
-    } catch {}
-    showAiReady();
-  } catch {
-    setAiStatus('無法讀取本機 AI 設定');
+function loadAiProviders() {
+  const config = loadAiConfig();
+  aiProviders = Object.entries(aiProviderNames).map(([id, label]) => ({ id, label, model: config[id]?.model ?? '' }));
+  const current = aiProviderSelect.value;
+  aiProviderSelect.replaceChildren(new Option(t('選擇 AI 服務'), ''));
+  for (const provider of aiProviders) {
+    const option = new Option(provider.label + ' · ' + (provider.model || t('未設定')), provider.id);
+    option.disabled = !provider.model;
+    aiProviderSelect.add(option);
   }
+  let saved = current;
+  try { saved ||= localStorage.getItem(providerPreference); } catch {}
+  if (aiProviders.some(provider => provider.id === saved && provider.model)) aiProviderSelect.value = saved;
+  showAiReady();
 }
 
 function showAiReady() {
@@ -367,8 +354,7 @@ function showAiReady() {
 }
 
 function updateAiControls() {
-  const cached = localAi && draftAiCache[activeDraft]?.has(inputEditor.value);
-  aiButton.hidden = !localAi;
+  const cached = draftAiCache[activeDraft]?.has(inputEditor.value);
   aiRegenerate.hidden = aiClear.hidden = !cached;
   aiButton.disabled = aiBusy || (!cached && !selectedProvider());
   aiRegenerate.disabled = aiBusy || !selectedProvider();
@@ -383,31 +369,8 @@ function previewAi(result) {
   if (!wrapActions.classList.contains('hidden')) document.getElementById('btnApplyWrap').focus();
 }
 
-async function readAiEvents(response, provider) {
-  if (!response.ok) throw new Error((await response.json()).error);
-  const reader = response.body.pipeThrough(new TextDecoderStream()).getReader();
-  let pending = '';
-  try {
-    while (true) {
-      const { value, done } = await reader.read();
-      if (done) throw new Error(t('AI 回傳中斷'));
-      const lines = (pending + value).split('\n');
-      pending = lines.pop();
-      for (const line of lines) {
-        if (!line) continue;
-        const data = JSON.parse(line);
-        if (data.state === 'receiving') setAiStatus('{provider} 回傳中…', { provider: provider.label });
-        if (data.state === 'failed') throw new Error(data.error);
-        if (data.state === 'done' && typeof data.text === 'string') return data.text;
-      }
-    }
-  } finally {
-    await reader.cancel().catch(() => {});
-  }
-}
-
 async function runAiWrap(regenerate = false) {
-  if (!localAi || aiBusy) return;
+  if (aiBusy) return;
   const text = inputEditor.value;
   if (!text.trim() || text.length > 6000) {
     setAiStatus('AI 拆行需要 1 至 6000 個字元');
@@ -428,17 +391,19 @@ async function runAiWrap(regenerate = false) {
   updateSimulation();
   setAiStatus(regenerate ? '正在重新呼叫 {provider}…' : '正在呼叫 {provider}…', { provider: provider.label });
   try {
-    const response = await fetch('/api/wrap?lang=' + languageSelect.value, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ text, limit, provider: provider.id })
-    });
-    const result = { text: await readAiEvents(response, provider), provider: provider.label };
+    const config = loadAiConfig()[provider.id];
+    if (!config) throw new Error(t('AI 未啟用 · 請先設定金鑰'));
+    const wrapped = await requestWrap(config, text, limit, () => setAiStatus('{provider} 回傳中…', { provider: provider.label }));
+    const result = { text: wrapped, provider: provider.label };
     cache.set(text, result);
     setAiStatus('{provider} 已回傳 · 結果已暫存', { provider: provider.label });
     if (draftAiCache[activeDraft] === cache && inputEditor.value === text && !wrapPreview) previewAi(result);
   } catch (error) {
-    setAiStatus('{provider} 呼叫失敗 · {reason}', { provider: provider.label, reason: error.message || t('AI 拆行失敗') });
+    const reason = error.message === aiAlteredError ? t('AI 修改了原文或回應不完整，已略過結果。')
+      : /^API HTTP \d+$/.test(error.message) ? error.message
+      : error.name === 'TypeError' || error.name === 'TimeoutError' ? t('AI 服務連線失敗或逾時。')
+      : error.message || t('AI 拆行失敗');
+    setAiStatus('{provider} 呼叫失敗 · {reason}', { provider: provider.label, reason });
   } finally {
     aiBusy = false;
     updateAiControls();
@@ -467,7 +432,6 @@ let theme = 'system';
 function applyTheme() {
   const dark = theme === 'dark' || (theme === 'system' && systemTheme.matches);
   document.documentElement.classList.toggle('theme-dark', dark);
-  updateSettingsLink();
   themeButtons.forEach(button => {
     button.setAttribute('aria-pressed', String(button.dataset.theme === theme));
   });
@@ -488,6 +452,7 @@ themeButtons.forEach(button => button.addEventListener('click', () => {
 }));
 languageSelect.addEventListener('change', () => {
   applyLanguage();
+  if (!aiBusy) loadAiProviders();
   updateSimulation();
   try { localStorage.setItem(languageKey, languageSelect.value); } catch {}
 });
@@ -498,4 +463,7 @@ loadDrafts();
 for (const draft of drafts) draftAiCache.push(new Map());
 applyLanguage();
 showDraft();
-if (localAi) loadAiProviders();
+loadAiProviders();
+// 從設定頁返回（含瀏覽器快取還原）或在其他分頁修改金鑰時，重新讀取設定。
+window.addEventListener('pageshow', event => { if (event.persisted && !aiBusy) loadAiProviders(); });
+window.addEventListener('storage', event => { if (event.key === aiKeysStorage && !aiBusy) loadAiProviders(); });

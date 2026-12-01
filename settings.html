@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="zh-Hant" data-theme="system">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; img-src 'self'; connect-src https://generativelanguage.googleapis.com https://api.openai.com https://api.anthropic.com; form-action 'none'; base-uri 'none';">
+  <meta name="referrer" content="no-referrer">
+  <title>AI 拆行設定</title>
+  <link rel="icon" type="image/svg+xml" href="./assets/icons/logo.svg">
+  <link rel="stylesheet" href="./assets/css/settings.css">
+  <script src="./assets/js/translations.js" defer></script>
+  <script src="./assets/js/model-catalog.js" defer></script>
+  <script src="./assets/js/ai-providers.js" defer></script>
+  <script src="./assets/js/settings.js" defer></script>
+</head>
+<body>
+  <h1 data-i18n="AI 拆行設定">AI 拆行設定</h1>
+  <p data-i18n="金鑰只存在這個瀏覽器，不會上傳到本站。執行 AI 拆行時，文案會從瀏覽器直接傳給選定的服務，並可能產生費用。">金鑰只存在這個瀏覽器，不會上傳到本站。執行 AI 拆行時，文案會從瀏覽器直接傳給選定的服務，並可能產生費用。</p>
+  <p class="notice" data-i18n="金鑰以明文存放在瀏覽器儲存空間。請勿在共用電腦上保存金鑰，使用完畢可按「移除金鑰」。">金鑰以明文存放在瀏覽器儲存空間。請勿在共用電腦上保存金鑰，使用完畢可按「移除金鑰」。</p>
+  <p id="pageStatus" role="status"></p>
+  <div id="providerForms"></div>
+  <p><a href="./index.html" data-i18n="返回訊息排版">返回訊息排版</a></p>
+</body>
+</html>

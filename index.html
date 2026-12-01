@@ -75,9 +75,9 @@
             </details>
           </div>
           <div id="editorMore" hidden class="mt-2 flex-wrap items-center gap-1 rounded-xl border border-slate-200 bg-slate-50 p-1.5">
-            <a id="aiSettingsLink" class="tool-control hover:bg-white" href="http://127.0.0.1:8787/settings"><span data-i18n="AI 設定">AI 設定</span></a>
-            <select id="aiProviderSelect" aria-label="AI 服務" data-i18n-aria-label="AI 服務" class="min-h-8 rounded-lg border border-slate-200 bg-white px-2" hidden></select>
-            <button type="button" id="btnAiWrap" class="tool-control hover:bg-white" hidden><span data-i18n="AI 拆行">AI 拆行</span></button>
+            <a id="aiSettingsLink" class="tool-control hover:bg-white" href="./settings.html"><span data-i18n="AI 設定">AI 設定</span></a>
+            <select id="aiProviderSelect" aria-label="AI 服務" data-i18n-aria-label="AI 服務" class="min-h-8 rounded-lg border border-slate-200 bg-white px-2"></select>
+            <button type="button" id="btnAiWrap" class="tool-control hover:bg-white"><span data-i18n="AI 拆行">AI 拆行</span></button>
             <button type="button" id="btnRegenerateAiWrap" class="tool-control hover:bg-white" hidden><span data-i18n="重新產生 AI 拆行">重新產生 AI 拆行</span></button>
             <button type="button" id="btnClearAiWrap" class="tool-control hover:bg-white" hidden><span data-i18n="清除 AI 結果">清除 AI 結果</span></button>
             <button type="button" id="btnFullWrapPreview" class="tool-control hover:bg-white" title="依標點、詞界與預覽寬度處理所有超寬行" data-i18n-title="依標點、詞界與預覽寬度處理所有超寬行"><img class="toolbar-icon" src="./assets/icons/full-wrap.svg" alt="" width="16" height="16"> <span data-i18n="全文拆行">全文拆行</span></button>
@@ -152,6 +152,7 @@
 
   <script src="./assets/js/translations.js" defer></script>
   <script src="./assets/js/text-layout.js" defer></script>
+  <script src="./assets/js/ai-providers.js" defer></script>
   <script src="./assets/js/workspace.js" defer></script>
 </body>
 </html>

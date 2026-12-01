@@ -1,4 +1,5 @@
-{
+// 推薦模型清單：等級、費率與三語說明。更新時請同步調整 verifiedOn 與 sources。
+const modelCatalog = {
   "verifiedOn": "2026-12-01",
   "currency": "USD",
   "pricingUnit": "per_1000000_text_tokens",
@@ -211,4 +212,4 @@
       }
     ]
   }
-}
+};
