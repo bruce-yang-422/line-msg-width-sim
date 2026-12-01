@@ -2,7 +2,7 @@
 
 [繁體中文](./README.md) | **English**
 
-[![GitHub Pages static build](https://img.shields.io/badge/GitHub%20Pages-static-222222?logo=github)](./index.html)
+[![Try it at bubble.stack-base.com](https://img.shields.io/badge/Try%20it-bubble.stack--base.com-222222?logo=github)](https://bubble.stack-base.com)
 [![Node.js 22 or later](https://img.shields.io/badge/Node.js-22%2B-339933?logo=nodedotjs&logoColor=white)](./package.json)
 [![Local bring-your-own API key](https://img.shields.io/badge/BYOK-local-087D48)](./docs/LINE_Msg_Width_Spec.md)
 
@@ -27,14 +27,14 @@ Widths are estimates. Actual wrapping in LINE still depends on the device, font,
 
 ### Static build (no install)
 
-1. Download or clone the repository and open [index.html](./index.html) in a browser.
+1. Open <https://bubble.stack-base.com>, or download the repository and open [index.html](./index.html) in a browser.
 2. Paste your message and choose the width closest to your actual bubble.
 3. Click "Smart wrap", or open the more menu (⋯) and choose "Wrap all" for regular paragraphs.
 4. Review the preview, click "Apply", then click "Copy".
 
 Your browser must support `Intl.Segmenter`. The static build loads Tailwind CSS from a CDN, and rule-based wrapping runs entirely in the browser with no API key.
 
-To publish on GitHub Pages, set the publishing source to the root of a branch and keep the HTML and `assets/` in their relative locations. Copy uses the Clipboard API, so serve the page over HTTPS.
+To publish on GitHub Pages, set the publishing source to the root of a branch and keep the HTML and `assets/` in their relative locations. Copy uses the Clipboard API, so serve the page over HTTPS. The [CNAME](./CNAME) file in the repository root maps the site to `bubble.stack-base.com`. If you fork and publish your own copy, delete it or replace it with your own domain.
 
 ### Local build (optional AI line breaking)
 
