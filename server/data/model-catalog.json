@@ -2,11 +2,27 @@
   "verifiedOn": "2026-12-01",
   "currency": "USD",
   "pricingUnit": "per_1000000_text_tokens",
-  "pricingBasis": "標準文字 API 費率，採一般短文案適用的價位。",
+  "pricingBasis": {
+    "zh-Hant": "標準文字 API 費率，採一般短文案適用的價位。",
+    "en": "Standard text API rates at the price tier that applies to typical short drafts.",
+    "ja": "一般的な短い文面に適用される標準テキストAPI料金です。"
+  },
   "tiers": {
-    "balanced": "均衡推薦（CP 值）",
-    "flagship": "旗艦（高費用）",
-    "economy": "快速省錢"
+    "balanced": {
+      "zh-Hant": "均衡推薦（CP 值）",
+      "en": "Balanced (best value)",
+      "ja": "バランス（コスパ重視）"
+    },
+    "flagship": {
+      "zh-Hant": "旗艦（高費用）",
+      "en": "Flagship (higher cost)",
+      "ja": "フラッグシップ（高コスト）"
+    },
+    "economy": {
+      "zh-Hant": "快速省錢",
+      "en": "Fast and low cost",
+      "ja": "高速・低コスト"
+    }
   },
   "providers": {
     "gemini": [
@@ -19,7 +35,11 @@
           "input": 0.3,
           "output": 2.5
         },
-        "description": "適合一般通知、條列與短文。",
+        "description": {
+          "zh-Hant": "適合一般通知、條列與短文。",
+          "en": "Good for everyday notices, lists, and short text.",
+          "ja": "一般的な通知、箇条書き、短文に適しています。"
+        },
         "sources": {
           "pricing": "https://aistudio.google.com/docs/pricing#gemini-3.5-flash-lite",
           "release": "https://aistudio.google.com/docs/changelog#07-21-2026"
@@ -34,7 +54,11 @@
           "input": 0.75,
           "output": 3.75
         },
-        "description": "適合結構複雜的公告或長文。",
+        "description": {
+          "zh-Hant": "適合結構複雜的公告或長文。",
+          "en": "Good for complex announcements or long text.",
+          "ja": "構成が複雑なお知らせや長文に適しています。"
+        },
         "sources": {
           "pricing": "https://aistudio.google.com/docs/pricing#gemini-3.8-flash",
           "release": "https://aistudio.google.com/docs/changelog#09-02-2026"
@@ -56,7 +80,11 @@
           "input": 0.25,
           "output": 1.5
         },
-        "description": "適合短文與重複性高的資料列。",
+        "description": {
+          "zh-Hant": "適合短文與重複性高的資料列。",
+          "en": "Good for short text and repetitive data rows.",
+          "ja": "短文や繰り返しの多いデータ行に適しています。"
+        },
         "sources": {
           "pricing": "https://aistudio.google.com/docs/pricing#gemini-3.1-flash-lite",
           "release": "https://aistudio.google.com/docs/changelog#05-07-2026"
@@ -73,7 +101,11 @@
           "input": 2,
           "output": 10
         },
-        "description": "適合一般公告與混合格式文案。",
+        "description": {
+          "zh-Hant": "適合一般公告與混合格式文案。",
+          "en": "Good for general announcements and mixed-format drafts.",
+          "ja": "一般的なお知らせや形式が混在した文面に適しています。"
+        },
         "sources": {
           "pricing": "https://developers.openai.com/api/docs/models/gpt-6.2-sol",
           "release": "https://developers.openai.com/api/docs/changelog"
@@ -88,7 +120,11 @@
           "input": 8,
           "output": 40
         },
-        "description": "適合複雜或需要辨識多層結構的文案。",
+        "description": {
+          "zh-Hant": "適合複雜或需要辨識多層結構的文案。",
+          "en": "Good for complex drafts with nested structure.",
+          "ja": "複雑な文面や多層構造の文面に適しています。"
+        },
         "sources": {
           "pricing": "https://developers.openai.com/api/docs/models/gpt-6.2-astra",
           "release": "https://developers.openai.com/api/docs/changelog"
@@ -103,7 +139,11 @@
           "input": 0.1,
           "output": 0.5
         },
-        "description": "適合短通知和大量相似文案。",
+        "description": {
+          "zh-Hant": "適合短通知和大量相似文案。",
+          "en": "Good for short notices and many similar drafts.",
+          "ja": "短い通知や似た文面の大量処理に適しています。"
+        },
         "sources": {
           "pricing": "https://developers.openai.com/api/docs/models/gpt-6-luna",
           "release": "https://developers.openai.com/api/docs/changelog"
@@ -120,7 +160,11 @@
           "input": 2,
           "output": 10
         },
-        "description": "適合一般文章、公告與詩詞。",
+        "description": {
+          "zh-Hant": "適合一般文章、公告與詩詞。",
+          "en": "Good for articles, announcements, and poems.",
+          "ja": "一般的な文章、お知らせ、詩歌に適しています。"
+        },
         "sources": {
           "pricing": "https://platform.claude.com/docs/en/models/sonnet-5-5/overview",
           "release": "https://platform.claude.com/docs/en/models/sonnet-5-5/overview"
@@ -135,7 +179,11 @@
           "input": 8,
           "output": 40
         },
-        "description": "適合結構複雜、需要細分段落的文案。",
+        "description": {
+          "zh-Hant": "適合結構複雜、需要細分段落的文案。",
+          "en": "Good for complex drafts that need fine-grained breaks.",
+          "ja": "構成が複雑で細かな改行が必要な文面に適しています。"
+        },
         "sources": {
           "pricing": "https://platform.claude.com/docs/en/models/fable-5-2/overview",
           "release": "https://platform.claude.com/docs/en/models/fable-5-2/overview"
@@ -150,7 +198,11 @@
           "input": 0.1,
           "output": 0.5
         },
-        "description": "適合短公告和條列。",
+        "description": {
+          "zh-Hant": "適合短公告和條列。",
+          "en": "Good for short announcements and lists.",
+          "ja": "短いお知らせや箇条書きに適しています。"
+        },
         "sources": {
           "pricing": "https://platform.claude.com/docs/en/models/haiku-5-5/overview",
           "release": "https://platform.claude.com/docs/en/models/haiku-5-5/overview"

@@ -3,9 +3,10 @@ import { readFile, mkdir, writeFile, rename, rm } from 'node:fs/promises';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { randomUUID } from 'node:crypto';
-import { listProviderModels, providerNames as names, requestWrap } from './providers.mjs';
+import { aiAlteredError, listProviderModels, providerNames as names, requestWrap } from './providers.mjs';
 import { renderSettings } from './settings-view.mjs';
 import { recommendModels } from './model-recommendations.mjs';
+import { pickLanguage, translate } from './i18n.mjs';
 
 const host = '127.0.0.1';
 const directory = join(homedir(), '.line-msg-width-sim');
@@ -40,11 +41,11 @@ async function readBody(req) {
 
 let settingsQueue = Promise.resolve();
 
-function saveSettings(form, configDirectory, configPath) {
+function saveSettings(form, configDirectory, configPath, lang) {
   const pending = settingsQueue.then(async () => {
     const config = await loadConfig(configPath);
     const provider = form.get('provider');
-    if (!Object.hasOwn(names, provider)) return { config, status: 400, message: '請選擇有效的服務。' };
+    if (!Object.hasOwn(names, provider)) return { config, status: 400, message: translate(lang, 'invalidProvider') };
     const deleting = form.get('action') === 'delete';
     if (deleting) {
       delete config[provider];
@@ -52,7 +53,7 @@ function saveSettings(form, configDirectory, configPath) {
       const model = form.get('model')?.trim() ?? '';
       const key = form.get('key')?.trim() || config[provider]?.key || '';
       if (!/^[\w.-]{1,100}$/.test(model) || !/^[\x21-\x7e]{1,512}$/.test(key)) {
-        return { config, status: 400, message: '請提供有效的模型 ID 與金鑰。' };
+        return { config, status: 400, message: translate(lang, 'invalidSettings') };
       }
       config[provider] = { provider, model, key };
     }
@@ -64,7 +65,7 @@ function saveSettings(form, configDirectory, configPath) {
     } finally {
       await rm(temporary, { force: true });
     }
-    return { config, status: 200, message: deleting ? '已移除該服務的金鑰。' : '已儲存該服務的設定。' };
+    return { config, status: 200, message: translate(lang, deleting ? 'keyRemoved' : 'settingsSaved') };
   });
   settingsQueue = pending.catch(() => {});
   return pending;
@@ -75,21 +76,23 @@ export function startServer({ configDirectory = directory, providerFetch = fetch
   const origin = 'http://' + host + ':' + port;
   return createServer(async (req, res) => {
     const json = (status, payload) => send(res, status, 'application/json', JSON.stringify(payload));
+    let lang = 'zh-Hant';
     try {
       if (req.headers.host !== host + ':' + port || (req.method === 'POST' && req.headers.origin !== origin)) {
         return json(403, { error: 'Forbidden' });
       }
       const requestUrl = new URL(req.url, origin);
       const path = requestUrl.pathname;
+      lang = pickLanguage(requestUrl.searchParams.get('lang'), req.headers['accept-language']);
       if (path === '/settings' && ['GET', 'POST'].includes(req.method)) {
         res.setHeader('Content-Security-Policy', "default-src 'none'; style-src 'self'; script-src 'self'; connect-src 'self'; form-action 'self'; frame-ancestors 'none'");
         const chosenTheme = requestUrl.searchParams.get('theme');
         const theme = ['light', 'dark'].includes(chosenTheme) ? chosenTheme : 'system';
         if (req.method === 'POST') {
-          const result = await saveSettings(new URLSearchParams(await readBody(req)), configDirectory, configPath);
-          return send(res, result.status, 'text/html', renderSettings(result.config, result.message, page, theme));
+          const result = await saveSettings(new URLSearchParams(await readBody(req)), configDirectory, configPath, lang);
+          return send(res, result.status, 'text/html', renderSettings(result.config, result.message, page, theme, lang));
         }
-        return send(res, 200, 'text/html', renderSettings(await loadConfig(configPath), '', page, theme));
+        return send(res, 200, 'text/html', renderSettings(await loadConfig(configPath), '', page, theme, lang));
       }
       if (path === '/api/providers' && req.method === 'GET') {
         const config = await loadConfig(configPath);
@@ -99,26 +102,26 @@ export function startServer({ configDirectory = directory, providerFetch = fetch
         if (req.headers['content-type'] !== 'application/json') return json(415, { error: 'JSON required' });
         const { provider, key: enteredKey } = JSON.parse(await readBody(req));
         if (typeof provider !== 'string' || !Object.hasOwn(names, provider) || typeof enteredKey !== 'string') {
-          return json(400, { error: '請選擇有效的 AI 服務。' });
+          return json(400, { error: translate(lang, 'invalidAiProvider') });
         }
         const key = enteredKey.trim() || (await loadConfig(configPath))[provider]?.key;
-        if (!/^[\x21-\x7e]{1,512}$/.test(key ?? '')) return json(400, { error: '請先輸入 API 金鑰。' });
+        if (!/^[\x21-\x7e]{1,512}$/.test(key ?? '')) return json(400, { error: translate(lang, 'enterKeyFirst') });
         try {
           const models = await listProviderModels(provider, key, providerFetch);
-          return json(200, { models: recommendModels(provider, models) });
+          return json(200, { models: recommendModels(provider, models, lang) });
         } catch (error) {
-          const detail = /^API HTTP \d{3}$/.test(error.message) ? '（' + error.message + '）' : '';
-          return json(502, { error: '無法載入模型清單，請確認金鑰權限或稍後再試。' + detail });
+          const detail = /^API HTTP \d{3}$/.test(error.message) ? translate(lang, 'httpDetail', { code: error.message }) : '';
+          return json(502, { error: translate(lang, 'modelsFailed') + detail });
         }
       }
       if (path === '/api/wrap' && req.method === 'POST') {
         if (req.headers['content-type'] !== 'application/json') return json(415, { error: 'JSON required' });
         const { text, limit, provider } = JSON.parse(await readBody(req));
-        if (typeof provider !== 'string' || !Object.hasOwn(names, provider)) return json(400, { error: '請選擇一個 AI 服務。' });
+        if (typeof provider !== 'string' || !Object.hasOwn(names, provider)) return json(400, { error: translate(lang, 'chooseProvider') });
         const config = (await loadConfig(configPath))[provider];
-        if (!config) return json(409, { error: '請先儲存該服務的金鑰。' });
+        if (!config) return json(409, { error: translate(lang, 'saveKeyFirst') });
         if (typeof text !== 'string' || !text.trim() || text.length > 6000 || ![26, 30, 36].includes(limit)) {
-          return json(400, { error: '請輸入 1 至 6000 個 UTF-16 字元。' });
+          return json(400, { error: translate(lang, 'textLength') });
         }
         res.writeHead(200, { 'Content-Type': 'application/x-ndjson; charset=utf-8', 'Cache-Control': 'no-store' });
         const event = payload => res.write(JSON.stringify(payload) + '\n');
@@ -126,8 +129,9 @@ export function startServer({ configDirectory = directory, providerFetch = fetch
           const result = await requestWrap(config, text, limit, providerFetch, () => event({ state: 'receiving' }));
           event({ state: 'done', text: result });
         } catch (error) {
-          const safe = /^(API HTTP \d+|AI 修改了原文或回應不完整，已略過結果。)$/.test(error.message);
-          event({ state: 'failed', error: safe ? error.message : 'AI 服務連線失敗或逾時。' });
+          const message = error.message === aiAlteredError ? translate(lang, 'aiAltered')
+            : /^API HTTP \d+$/.test(error.message) ? error.message : translate(lang, 'aiConnectFailed');
+          event({ state: 'failed', error: message });
         }
         return res.end();
       }
@@ -137,7 +141,7 @@ export function startServer({ configDirectory = directory, providerFetch = fetch
       const content = await readFile(new URL('..' + asset, import.meta.url), 'utf8');
       return send(res, 200, contentTypes[asset.split('.').at(-1)], content);
     } catch (error) {
-      return json(error.code === 'ENOENT' ? 404 : 500, { error: '本機服務無法完成請求。' });
+      return json(error.code === 'ENOENT' ? 404 : 500, { error: translate(lang, 'serverFailed') });
     }
   }).listen(port, host);
 }

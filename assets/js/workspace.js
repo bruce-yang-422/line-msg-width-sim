@@ -7,8 +7,13 @@ function t(message, values = {}) {
   return translated.replace(/\{(\w+)\}/g, (_, key) => String(values[key]));
 }
 
+function updateSettingsLink() {
+  document.getElementById('aiSettingsLink').href = 'http://127.0.0.1:8787/settings?theme=' + theme + '&lang=' + languageSelect.value;
+}
+
 function applyLanguage() {
   document.documentElement.lang = languageSelect.value;
+  updateSettingsLink();
   document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = t(el.dataset.i18n); });
   for (const attr of ['aria-label', 'aria-description', 'title', 'placeholder']) {
     document.querySelectorAll(`[data-i18n-${attr}]`).forEach(el => {
@@ -423,7 +428,7 @@ async function runAiWrap(regenerate = false) {
   updateSimulation();
   setAiStatus(regenerate ? '正在重新呼叫 {provider}…' : '正在呼叫 {provider}…', { provider: provider.label });
   try {
-    const response = await fetch('/api/wrap', {
+    const response = await fetch('/api/wrap?lang=' + languageSelect.value, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ text, limit, provider: provider.id })
@@ -462,7 +467,7 @@ let theme = 'system';
 function applyTheme() {
   const dark = theme === 'dark' || (theme === 'system' && systemTheme.matches);
   document.documentElement.classList.toggle('theme-dark', dark);
-  document.getElementById('aiSettingsLink').href = 'http://127.0.0.1:8787/settings?theme=' + theme;
+  updateSettingsLink();
   themeButtons.forEach(button => {
     button.setAttribute('aria-pressed', String(button.dataset.theme === theme));
   });

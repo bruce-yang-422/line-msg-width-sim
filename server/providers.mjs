@@ -1,4 +1,5 @@
 export const providerNames = { gemini: 'Gemini', openai: 'OpenAI GPT', claude: 'Claude' };
+export const aiAlteredError = 'AI_ALTERED_TEXT';
 const claudeVersion = '2026-10-21';
 
 export async function listProviderModels(provider, key, call = fetch) {
@@ -77,6 +78,6 @@ export async function requestWrap(config, text, limit, call = fetch, onResponse 
   if (!response.ok) throw new Error('API HTTP ' + response.status);
   onResponse();
   const result = extract(await response.json());
-  if (!preservesOriginal(text, result)) throw new Error('AI 修改了原文或回應不完整，已略過結果。');
+  if (!preservesOriginal(text, result)) throw new Error(aiAlteredError);
   return result;
 }

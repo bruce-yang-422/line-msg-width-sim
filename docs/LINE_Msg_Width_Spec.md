@@ -1,8 +1,47 @@
-# LINE 訊息排版寬度計算與模擬技術規範
+# LINE 訊息排版工具：設計與技術說明
 
-本工具用來編輯 LINE 純文字訊息、預覽氣泡換行，並逐行檢查估算寬度。寬度單位與氣泡設定是排版參考值。LINE 的實際換行仍取決於裝置、字型、字級與介面可用空間。
+這個工具讓使用者在發送 LINE 純文字訊息前，先看見文案在氣泡裡怎麼折行、找出哪一行可能太長，並比較不同版本的草稿。適用於群組公告、活動提醒、商品清單、文章與詩詞等需要保留文字結構的內容。
 
-## 1. 使用方式
+## 1. 使用情境與痛點
+
+- **編輯時看不出收件端的折行。** 文案在電腦上看起來整齊，貼進聊天視窗後可能在欄位中間折行。同樣大小的螢幕，也會因字型、字級或介面配置而有不同的氣泡可用寬度。
+- **字元數難以反映視覺寬度。** 中文、半形英數、標點與複合 Emoji 混在同一行時，單看字元數容易漏掉超寬行。
+- **不同文案需要不同斷點。** 商品清單希望保留編號，公告適合在欄位之間換行，詩詞和文章則可能需要維持原有句讀、分段或空行。
+- **反覆貼到聊天室試排費時。** 把原稿、試排結果和不同草稿放在同一個工作區，可以在發送前完成比較。
+
+## 2. 設計理念與核心概念
+
+- **預覽負責呈現效果，分析負責定位問題。** 氣泡由瀏覽器渲染，逐行分析則用可解釋的字素權重估算。兩者一起看，可以找出值得手動檢查的行。三種寬度代表氣泡情境，實際 LINE 的換行仍取決於字型、字級和介面可用空間。
+- **讓使用者保有原稿的控制權。** 智慧拆行預設處理條列與資料列，全文拆行則用於需要重排的一般段落。拆行先預覽、後套用，只新增換行。標點轉換是獨立操作。
+- **讓操作順序貼近編輯流程。** 文案分頁用於比較版本，拆行與複製放在輸入框下方。手機以單欄呈現，使用者可順著編輯、預覽、分析的順序往下看。
+- **把規則式排版與語境判斷分開。** 常見條列可直接用瀏覽器內的規則處理。公告、詩詞或混合格式文案需要判斷語境時，可選擇使用本機 AI 串接。文案只會在使用者確認後送給選定的服務，結果須保留原文才會進入預覽。同文案可沿用記憶體快取，避免重複請求。
+
+### 拆行與預覽流程
+
+```mermaid
+flowchart TD
+    Draft["編輯目前草稿"] --> Live["即時更新氣泡與逐行分析"]
+    Draft --> Mode{"選擇拆行方式"}
+    Mode -->|智慧拆行| Smart["依規則處理超寬的條列與資料列"]
+    Mode -->|全文拆行| Full["依規則處理所有超寬行"]
+    Mode -->|AI 拆行| Cache{"同一文案已有快取？"}
+    Cache -->|有| Reuse["沿用快取結果"]
+    Cache -->|沒有或手動重新產生| Confirm{"確認送出文案？"}
+    Confirm -->|是| Request["只呼叫選定的一家 AI 服務"]
+    Confirm -->|否| Draft
+    Request --> Validate{"結果只新增換行？"}
+    Validate -->|是| Store["暫存結果"]
+    Validate -->|否或請求失敗| Error["顯示錯誤，保留原稿"]
+    Smart --> Preview["預覽拆行結果"]
+    Full --> Preview
+    Reuse --> Preview
+    Store --> Preview
+    Preview -->|套用| Apply["更新目前草稿"]
+    Preview -->|取消| Draft
+    Apply --> Live
+```
+
+## 3. 使用方式
 
 1. 在編輯器輸入或貼上文案。右側氣泡和逐行寬度會即時更新。手機版依序顯示編輯器、氣泡預覽和逐行分析。
 2. 選擇最接近實際氣泡的窄版、標準或寬版。選項代表模擬氣泡寬度，與手機尺寸或型號無關。
@@ -15,7 +54,7 @@
 
 頁首以膠囊式 SVG 圖示切換主題，語言選單支援繁體中文、English 和日本語。語言設定會保存在本機，切換時保留原有草稿內容。
 
-## 2. 寬度計算
+## 4. 寬度計算
 
 `calcLineVisualWidth(line, strictMode = false)` 透過 `Intl.Segmenter` 將文字切成字素叢集，再把每個字素的權重加總。複合 Emoji 如 👨‍👩‍👧‍👦 以一個字素計算。
 
@@ -51,7 +90,7 @@ $$
 
 逐行分析以目前模式的目標寬度為安全上限。窄版下，超過 26 到 30 單位會顯示「窄版折行」；超過 30 單位會顯示「必折行」。標準與寬版下則分別在超過 30、36 單位時顯示「必折行」。這些標籤以估算寬度判定。
 
-## 3. 拆行演算法
+## 5. 拆行演算法
 
 `wrapMessage(text, limit, strictMode, structuredOnly = true)` 逐行檢查，保留原有文字、標點、空白及空行，只插入必要的換行。
 
@@ -78,26 +117,47 @@ C(i,j)=
 \end{cases}
 $$
 
-## 4. 預覽樣式
+## 6. 預覽樣式
 
 版面依瀏覽器視窗的 CSS 像素與長寬比調整。未滿 800px 時採單欄，依序呈現編輯器、預覽與分析。800px 起採雙欄。視窗寬度至少 1440px 且長寬比達 2:1 時，三區並排。頁首與工作區共用寬度和邊距，編輯、預覽與分析區的高度會隨視窗高度調整。
 
 氣泡使用系統無襯線字型、15px 字級和 1.4 行高。背景為 `#8CE66C`，聊天畫布為 `#91ADD4`。氣泡上下各留 8px、左右各留 12px，使用 `box-sizing: border-box`，最大外寬由目標內寬與左右留白計算，並受畫布可用寬度限制。文字以 `white-space: pre-wrap` 保留換行和空格，長字串可透過 `overflow-wrap: anywhere` 在必要時換行。
 
-## 5. 專案結構與部署
+## 7. 專案結構與部署
 
-- [index.html](../index.html) 為靜態頁面入口。
-- [assets/css/workspace.css](../assets/css/workspace.css) 管理版面、主題與氣泡樣式。
-- [assets/js/workspace.js](../assets/js/workspace.js) 管理草稿、操作事件與預覽。
-- [assets/js/text-layout.js](../assets/js/text-layout.js) 提供字素寬度計算和規則式拆行。
-- [assets/js/translations.js](../assets/js/translations.js) 管理介面翻譯。
-- [assets/icons/](../assets/icons/) 存放自製 SVG 圖示。[logo.svg](../assets/icons/logo.svg) 是頁首與分頁圖示共用的母檔。
-
-- [server/](../server/) 存放本機 HTTP 服務、金鑰設定頁與 AI 供應商串接。
+```text
+line-msg-width-sim/
+├── index.html                      # 靜態頁面入口
+├── package.json                    # Node.js 版本需求與啟動指令
+├── local-server.mjs                # 本機服務入口
+├── README.md                       # 繁體中文簡介
+├── README.en.md                    # 英文簡介
+├── assets/
+│   ├── css/
+│   │   ├── workspace.css           # 工作區版面、主題與氣泡樣式
+│   │   └── settings.css            # 本機 AI 設定頁樣式
+│   ├── js/
+│   │   ├── workspace.js            # 草稿、操作事件與預覽
+│   │   ├── text-layout.js          # 寬度計算與規則式拆行
+│   │   ├── translations.js         # 前端介面翻譯
+│   │   └── settings.js             # 模型下拉與設定互動
+│   └── icons/                      # 自製 SVG 圖示
+│       └── logo.svg                # 頁首與瀏覽器分頁共用的 Logo 母檔
+├── server/                         # 本機 HTTP 服務、金鑰設定與 AI 串接
+│   ├── http-server.mjs             # 本機 HTTP 路由
+│   ├── settings-view.mjs           # 設定頁 HTML
+│   ├── i18n.mjs                    # 本機設定頁的語系處理
+│   ├── providers.mjs               # AI 供應商 API 串接
+│   ├── model-recommendations.mjs   # 可用模型與精選清單比對
+│   └── data/
+│       └── model-catalog.json     # 模型、費率與發布資訊
+└── docs/
+    └── LINE_Msg_Width_Spec.md      # 設計與技術說明
+```
 
 部署至 GitHub Pages 時，請保留 HTML 與 `assets/` 的相對位置。頁面仍透過 CDN 載入 Tailwind CSS。瀏覽器需支援 `Intl.Segmenter`，複製功能使用 Clipboard API，部署時請透過 HTTPS 開啟。
 
-## 6. 本機 AI 拆行（BYOK）
+## 8. 本機 AI 拆行（BYOK）
 
 1. 安裝 Node.js 22 或更新版本，在專案目錄執行 `node local-server.mjs`。
 2. 開啟 `http://127.0.0.1:8787/`，從「更多 → AI 設定」輸入 Gemini、OpenAI GPT 或 Claude 的金鑰，按「載入推薦模型」，從選單選擇後儲存。已有金鑰時可留空查詢。三家可分開保存或移除。清單會從金鑰可見的模型中選出最多三個偏低成本、低延遲的文字模型。
