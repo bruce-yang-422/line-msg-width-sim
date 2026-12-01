@@ -1,0 +1,10 @@
+{
+  "name": "line-msg-width-sim",
+  "private": true,
+  "scripts": {
+    "start": "node local-server.mjs"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

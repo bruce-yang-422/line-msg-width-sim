@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title data-i18n="LINE 訊息排版模擬與寬度檢測小工具">LINE 訊息排版模擬與寬度檢測小工具</title>
+  <link rel="icon" type="image/svg+xml" href="./assets/icons/logo.svg">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="./assets/css/workspace.css">
+</head>
+<body class="workspace bg-slate-100 text-slate-800 min-h-screen flex flex-col">
+
+  <header class="border-b border-slate-200">
+    <div class="workspace-shell workspace-header py-2 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex min-w-0 items-center gap-2.5">
+        <img class="brand-logo shrink-0" src="./assets/icons/logo.svg" alt="" width="36" height="36">
+        <div>
+          <h1 class="text-sm font-semibold text-slate-900"><span data-i18n="LINE 訊息排版">LINE 訊息排版</span></h1>
+          <p class="brand-subtitle text-xs text-slate-500"><span data-i18n="氣泡預覽與寬度檢查">氣泡預覽與寬度檢查</span></p>
+        </div>
+      </div>
+      <div class="header-settings">
+        <div class="theme-segments" role="group" aria-label="主題" data-i18n-aria-label="主題">
+          <button type="button" data-theme="system" aria-label="跟隨系統" data-i18n-aria-label="跟隨系統" title="跟隨系統" data-i18n-title="跟隨系統" aria-pressed="true"><img class="toolbar-icon" src="./assets/icons/system.svg" alt="" width="15" height="15"></button>
+          <button type="button" data-theme="light" aria-label="淺色" data-i18n-aria-label="淺色" title="淺色" data-i18n-title="淺色" aria-pressed="false"><img class="toolbar-icon" src="./assets/icons/sun.svg" alt="" width="15" height="15"></button>
+          <button type="button" data-theme="dark" aria-label="深色" data-i18n-aria-label="深色" title="深色" data-i18n-title="深色" aria-pressed="false"><img class="toolbar-icon" src="./assets/icons/moon.svg" alt="" width="15" height="15"></button>
+        </div>
+        <label class="theme-picker language-picker">
+          <img class="toolbar-icon language-icon" src="./assets/icons/language.svg" alt="" width="15" height="15">
+          <select id="languageSelect" class="border border-slate-200 bg-white text-xs" aria-label="介面語言" data-i18n-aria-label="介面語言">
+            <option value="zh-Hant">繁體中文</option>
+            <option value="en">English</option>
+            <option value="ja">日本語</option>
+          </select>
+          <img class="toolbar-icon" src="./assets/icons/chevron.svg" alt="" width="15" height="15">
+        </label>
+      </div>
+    </div>
+  </header>
+
+  <!-- 主工作區 -->
+  <main class="workspace-shell workspace-grid">
+
+    <!-- 左側：編輯與逐行寬度分析 (7欄) -->
+    <div class="contents">
+
+      <!-- 編輯器卡片 -->
+      <div class="workspace-panel editor-panel bg-white border border-slate-200 flex flex-col overflow-hidden min-w-0">
+        <div class="flex min-w-0 items-center gap-1 border-b border-slate-200 px-3 py-1.5 text-xs font-medium" role="group" aria-label="文案草稿" data-i18n-aria-label="文案草稿">
+          <div id="draftButtons" class="flex min-w-0 items-center gap-1 overflow-x-auto p-1"></div>
+          <button type="button" id="btnAddDraft" aria-label="新增文案" data-i18n-aria-label="新增文案" title="新增文案" data-i18n-title="新增文案" class="tool-control tool-icon shrink-0 text-slate-600 hover:bg-slate-100">
+            <img class="toolbar-icon" src="./assets/icons/add.svg" alt="" width="16" height="16">
+          </button>
+          <button type="button" id="btnDeleteDraft" aria-label="刪除目前文案" data-i18n-aria-label="刪除目前文案" title="刪除目前文案" data-i18n-title="刪除目前文案" class="tool-control tool-icon draft-delete ml-auto shrink-0">
+            <img class="toolbar-icon" src="./assets/icons/delete.svg" alt="" width="16" height="16">
+          </button>
+        </div>
+        <div class="p-3 sm:px-4">
+          <textarea id="inputEditor" aria-label="訊息內容" data-i18n-aria-label="訊息內容" rows="12" class="block w-full rounded-xl border border-slate-200 bg-slate-50 p-3 sm:p-4 text-base leading-relaxed text-slate-800 focus:outline-none resize-none" placeholder="輸入或貼上 LINE 訊息" data-i18n-placeholder="輸入或貼上 LINE 訊息"></textarea>
+        </div>
+        <div class="editor-footer px-3 sm:px-4 text-xs">
+          <div id="editorActions" class="flex flex-wrap items-center gap-1" role="group" aria-label="文案操作" data-i18n-aria-label="文案操作">
+            <button type="button" id="btnWrapPreview" class="action-primary tool-control" title="辨識條列與資料列，保留一般段落" data-i18n-title="辨識條列與資料列，保留一般段落">
+              <img class="toolbar-icon" src="./assets/icons/wrap.svg" alt="" width="16" height="16">
+              <span data-i18n="智慧拆行">智慧拆行</span>
+            </button>
+            <button type="button" id="btnCopyText" class="tool-control text-slate-700 hover:bg-slate-100">
+              <img class="toolbar-icon" src="./assets/icons/copy.svg" alt="" width="16" height="16">
+              <span id="copyLabel" aria-live="polite">複製</span>
+            </button>
+            <details id="editorMoreToggle" class="text-slate-700">
+              <summary aria-label="更多文案工具" data-i18n-aria-label="更多文案工具" title="更多文案工具" data-i18n-title="更多文案工具" class="tool-control tool-icon cursor-pointer list-none hover:bg-slate-100 focus-visible:outline focus-visible:outline-emerald-600">
+                <img class="toolbar-icon" src="./assets/icons/more.svg" alt="" width="16" height="16">
+              </summary>
+            </details>
+          </div>
+          <div id="editorMore" hidden class="mt-2 flex-wrap items-center gap-1 rounded-xl border border-slate-200 bg-slate-50 p-1.5">
+            <a id="aiSettingsLink" class="tool-control hover:bg-white" href="http://127.0.0.1:8787/settings"><span data-i18n="AI 設定">AI 設定</span></a>
+            <select id="aiProviderSelect" aria-label="AI 服務" data-i18n-aria-label="AI 服務" class="min-h-8 rounded-lg border border-slate-200 bg-white px-2" hidden></select>
+            <button type="button" id="btnAiWrap" class="tool-control hover:bg-white" hidden><span data-i18n="AI 拆行">AI 拆行</span></button>
+            <button type="button" id="btnRegenerateAiWrap" class="tool-control hover:bg-white" hidden><span data-i18n="重新產生 AI 拆行">重新產生 AI 拆行</span></button>
+            <button type="button" id="btnClearAiWrap" class="tool-control hover:bg-white" hidden><span data-i18n="清除 AI 結果">清除 AI 結果</span></button>
+            <button type="button" id="btnFullWrapPreview" class="tool-control hover:bg-white" title="依標點、詞界與預覽寬度處理所有超寬行" data-i18n-title="依標點、詞界與預覽寬度處理所有超寬行"><img class="toolbar-icon" src="./assets/icons/full-wrap.svg" alt="" width="16" height="16"> <span data-i18n="全文拆行">全文拆行</span></button>
+            <button type="button" id="btnFormatPunctuation" class="tool-control hover:bg-white"><img class="toolbar-icon" src="./assets/icons/punctuation.svg" alt="" width="16" height="16"> <span data-i18n="全形標點轉半形">全形標點轉半形</span></button>
+            <button type="button" id="btnLoadSample" class="tool-control hover:bg-white"><img class="toolbar-icon" src="./assets/icons/sample.svg" alt="" width="16" height="16"> <span data-i18n="載入範例">載入範例</span></button>
+            <label class="inline-flex min-h-10 cursor-pointer items-center gap-2 px-2.5" title="開啟後，窄字元也以 1.0 單位計算" data-i18n-title="開啟後，窄字元也以 1.0 單位計算">
+              <input type="checkbox" id="chkStrictMode" class="tool-checkbox" aria-describedby="strictModeHelp">
+              <span data-i18n="保守計算">保守計算</span>
+            </label>
+            <p id="strictModeHelp" class="w-full px-2.5 pb-1 text-slate-600" data-i18n="一般模式下，空格及 1、i、: 等窄字元算 0.5 單位。開啟後改算 1.0 單位，可能更早換行。">一般模式下，空格及 1、i、: 等窄字元算 0.5 單位。開啟後改算 1.0 單位，可能更早換行。</p>
+          </div>
+          <div id="wrapActions" class="hidden flex-wrap items-center gap-2">
+            <button type="button" id="btnApplyWrap" class="action-primary tool-control"><img class="toolbar-icon" src="./assets/icons/check.svg" alt="" width="16" height="16"> <span data-i18n="套用">套用</span></button>
+            <button type="button" id="btnCancelWrap" class="tool-control text-slate-700 hover:bg-slate-100"><img class="toolbar-icon" src="./assets/icons/close.svg" alt="" width="16" height="16"> <span data-i18n="取消">取消</span></button>
+            <span id="wrapTarget" class="text-slate-500"></span>
+          </div>
+          <p id="wrapStatus" role="status" class="mt-2 text-indigo-800 empty:hidden"></p>
+          <p id="aiStatus" role="status" class="text-slate-600 empty:hidden"></p>
+          <p id="draftStorageStatus" role="status" class="text-slate-500">草稿暫存在此瀏覽器</p>
+        </div>
+      </div>
+
+      <!-- 逐行寬度明細表 -->
+      <div class="workspace-panel analysis-panel bg-white border border-slate-200 flex flex-col overflow-hidden min-w-0">
+        <div class="px-4 py-2.5 border-b border-slate-200 flex flex-wrap items-center justify-between gap-1">
+          <h2 class="text-sm font-semibold text-slate-800"><span data-i18n="逐行寬度">逐行寬度</span></h2>
+          <div id="summaryStats" class="text-xs text-slate-500"></div>
+        </div>
+        <div id="lineAnalysisList" class="divide-y divide-slate-100 overflow-y-auto p-2">
+          <!-- 動態產生逐行分析 -->
+        </div>
+      </div>
+
+    </div>
+
+    <!-- 右側：LINE 聊天室真實氣泡預覽 (5欄) -->
+    <section class="preview-region min-w-0 flex flex-col">
+      <div class="workspace-panel preview-panel border border-slate-300 flex flex-col overflow-hidden">
+
+        <!-- 模擬 LINE 聊天室頂部列 -->
+        <div class="preview-toolbar px-3 py-2 flex flex-wrap items-center justify-between gap-2">
+          <h2 class="text-sm font-semibold"><span data-i18n="氣泡預覽">氣泡預覽</span></h2>
+
+          <!-- 裝置寬度切換 -->
+          <div class="preview-options flex items-center p-0.5 text-xs" role="group" aria-label="氣泡寬度" data-i18n-aria-label="氣泡寬度">
+            <button data-width="210" data-units="26" aria-pressed="true" class="device-btn px-2.5 py-1.5">
+              <span data-i18n="窄版 (26)">窄版 (26)</span>
+            </button>
+            <button data-width="240" data-units="30" aria-pressed="false" class="device-btn px-2.5 py-1.5">
+              <span data-i18n="標準 (30)">標準 (30)</span>
+            </button>
+            <button data-width="290" data-units="36" aria-pressed="false" class="device-btn px-2.5 py-1.5">
+              <span data-i18n="寬版 (36)">寬版 (36)</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 當前視窗基準提示條 -->
+        <div class="preview-meta text-[11px] px-3 py-1.5 flex flex-wrap items-center justify-between gap-x-2 border-b">
+          <span id="currentDeviceLabel">模擬氣泡內寬 210px（約 26 單位）</span>
+        </div>
+
+        <!-- 對話氣泡展示區 -->
+        <div class="preview-canvas flex-1 p-3 sm:p-4 overflow-y-auto flex flex-col items-end">
+          <div id="bubblePreview" class="line-bubble-render"></div>
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <script src="./assets/js/translations.js" defer></script>
+  <script src="./assets/js/text-layout.js" defer></script>
+  <script src="./assets/js/workspace.js" defer></script>
+</body>
+</html>

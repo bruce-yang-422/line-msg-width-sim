@@ -1,0 +1,54 @@
+:root {
+  color-scheme: light;
+  --page: #f4f6f5;
+  --surface: #fff;
+  --text: #19221d;
+  --muted: #53635a;
+  --border: #75847b;
+  --accent: #08734a;
+  --hover: #e8f1eb;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --page: #141817;
+  --surface: #202725;
+  --text: #e4ebe7;
+  --muted: #b6c5bd;
+  --border: #81958a;
+  --accent: #a1e4be;
+  --hover: #2b3731;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root[data-theme="system"] {
+    color-scheme: dark;
+    --page: #141817;
+    --surface: #202725;
+    --text: #e4ebe7;
+    --muted: #b6c5bd;
+    --border: #81958a;
+    --accent: #a1e4be;
+    --hover: #2b3731;
+  }
+}
+
+html { background: var(--page); color: var(--text); }
+body { font: 16px system-ui, sans-serif; margin: 32px auto; padding: 0 16px; max-width: 480px; }
+fieldset { min-width: 0; margin: 0 0 14px; padding: 12px; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; }
+legend { font-weight: 600; }
+label { display: block; margin: 8px 0 12px; }
+input, select, button { font: inherit; padding: 8px; background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: 8px; }
+input, select { display: block; width: 100%; box-sizing: border-box; margin-top: 4px; }
+input::placeholder { color: var(--muted); }
+.key-status { color: var(--muted); font-size: .875rem; margin: -5px 0 12px; }
+.key-status-saved strong { color: var(--accent); }
+button:not(:disabled):hover { background: var(--hover); }
+button:not([name]):not([data-load-models]) { background: #08734a; color: #fff; border-color: #08734a; }
+button:not([name]):not([data-load-models]):hover { background: #065b3a; }
+button:disabled { color: var(--muted); cursor: not-allowed; }
+.model-status { color: var(--muted); margin: 8px 0; }
+.model-status:empty { margin-bottom: 12px; }
+.model-details { margin: 8px 0 12px; padding: 8px 10px; border-radius: 8px; background: var(--hover); color: var(--text); font-size: .875rem; line-height: 1.6; }
+a { color: var(--accent); }
+:is(a, input, select, button):focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
