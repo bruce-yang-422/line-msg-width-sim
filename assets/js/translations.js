@@ -112,5 +112,6 @@ const interfaceTranslations = new Map([
   ["。{date} 起：{rates}",[". From {date}: {rates}","。{date}以降：{rates}"]],
   ["{description}發布：{released}。每百萬文字 tokens：{rates}{scope}{changes}。費率查核：{verified}。",["{description} Released: {released}. Per million text tokens: {rates}{scope}{changes}. Rates verified: {verified}.","{description}リリース：{released}。100万テキストトークンあたり：{rates}{scope}{changes}。料金確認日：{verified}。"]],
   ["AI 修改了原文或回應不完整，已略過結果。",["The AI changed the original text or returned an incomplete response, so the result was discarded.","AIが原文を変更したか応答が不完全だったため、結果を破棄しました。"]],
-  ["AI 服務連線失敗或逾時。",["Could not reach the AI provider, or the request timed out.","AIサービスに接続できないか、タイムアウトしました。"]]
+  ["AI 服務連線失敗或逾時。",["Could not reach the AI provider, or the request timed out.","AIサービスに接続できないか、タイムアウトしました。"]],
+  ["無法載入模型清單（{code}）：{detail}",["Could not load the model list ({code}): {detail}","モデル一覧を読み込めませんでした（{code}）：{detail}"]]
 ]);

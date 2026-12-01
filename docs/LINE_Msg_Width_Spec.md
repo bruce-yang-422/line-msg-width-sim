@@ -132,12 +132,15 @@ line-msg-width-sim/
 ├── CNAME                           # GitHub Pages 自訂網域
 ├── package.json                    # Node.js 版本需求與啟動指令
 ├── local-server.mjs                # 本機預覽用的靜態檔案伺服器
+├── tailwind.config.js              # Tailwind CSS 掃描範圍設定
 ├── README.md                       # 繁體中文簡介
 ├── README.en.md                    # 英文簡介
 ├── assets/
 │   ├── css/
 │   │   ├── workspace.css           # 工作區版面、主題與氣泡樣式
-│   │   └── settings.css            # AI 設定頁樣式
+│   │   ├── settings.css            # AI 設定頁樣式
+│   │   ├── tailwind.input.css      # Tailwind 編譯來源
+│   │   └── tailwind.css            # 預先編譯的 Tailwind 樣式（npm run build:css 產生）
 │   ├── js/
 │   │   ├── workspace.js            # 草稿、操作事件與預覽
 │   │   ├── text-layout.js          # 寬度計算與規則式拆行
@@ -151,14 +154,14 @@ line-msg-width-sim/
     └── LINE_Msg_Width_Spec.md      # 設計與技術說明
 ```
 
-整個工具都是靜態檔案，可直接部署至 GitHub Pages，請保留 HTML 與 `assets/` 的相對位置。頁面仍透過 CDN 載入 Tailwind CSS。瀏覽器需支援 `Intl.Segmenter`，複製功能使用 Clipboard API，部署時請透過 HTTPS 開啟。`npm start` 只提供本機預覽，不經手金鑰或 AI 請求。
+整個工具都是靜態檔案，可直接部署至 GitHub Pages，請保留 HTML 與 `assets/` 的相對位置。Tailwind CSS 以 v3 CLI 預先編譯成 `assets/css/tailwind.css`，頁面不從 CDN 載入任何腳本；修改 `index.html` 或 `assets/js` 中的 Tailwind class 後，請執行 `npm run build:css` 重新編譯並一併提交。瀏覽器需支援 `Intl.Segmenter`，複製功能使用 Clipboard API，部署時請透過 HTTPS 開啟。`npm start` 只提供本機預覽，不經手金鑰或 AI 請求。
 
 ## 8. AI 拆行（自備金鑰）
 
 1. 從「更多 → AI 設定」開啟 [settings.html](../settings.html)，輸入 Gemini、OpenAI GPT 或 Claude 的金鑰，按「載入推薦模型」，從選單選擇後儲存。已有金鑰時可留空查詢。三家可分開保存或移除。清單會從金鑰可見的模型中選出最多三個偏低成本、低延遲的文字模型。
 2. 回到編輯器，從「更多」選定一家已配置的 AI 服務，再點「AI 拆行」並確認。每次只會請求這一家。結果會先顯示在預覽中，按「套用」才會修改草稿。
 
-金鑰以明文存放在目前瀏覽器 `localStorage` 的 `line-msg-width-sim:ai-keys`，不會上傳到本站。查詢模型與拆行請求都從瀏覽器直接送往供應商 API；Claude 需加上 `anthropic-dangerous-direct-browser-access` 標頭才允許瀏覽器呼叫。可從設定頁移除金鑰，清除網站資料也會一併刪除。設定頁以 Content Security Policy 限制只能載入本站腳本，並只能連線到三家供應商的 API。工作區仍會載入 Tailwind CSS 的 CDN 腳本，與金鑰同在一個來源，因此建議使用用量上限較低的專用金鑰。
+金鑰以明文存放在目前瀏覽器 `localStorage` 的 `line-msg-width-sim:ai-keys`，不會上傳到本站。查詢模型與拆行請求都從瀏覽器直接送往供應商 API；Claude 需加上 `anthropic-dangerous-direct-browser-access` 標頭才允許瀏覽器呼叫。可從設定頁移除金鑰，清除網站資料也會一併刪除。設定頁以 Content Security Policy 限制只能載入本站腳本，並只能連線到三家供應商的 API。兩個頁面都只載入本站的腳本，不使用第三方 CDN。供應商的錯誤說明（例如帳單欠款、金鑰無效）會連同 HTTP 狀態碼顯示在設定頁與工作區。為降低金鑰外洩時的損失，仍建議使用用量上限較低的專用金鑰。
 
 只有手動執行 AI 拆行且未命中快取時才會傳送文案，可能產生用量費用。每份草稿依原文保留本頁面的記憶體快取。切換寬度、主題或語言不會重新呼叫 API。可從「更多」手動重新產生或清除結果，刪除草稿也會清除其快取。重新整理或關閉頁面後，記憶體快取會消失。
 
@@ -166,4 +169,4 @@ line-msg-width-sim/
 
 AI 會參考公告、廣告、詩詞、文章、清單等結構判斷斷行位置。回應須保留原文和原有換行，只能插入換行。超寬的結果會再由瀏覽器內的規則調整。
 
-設定頁的均衡推薦、旗艦和快速省錢三檔定義在 [model-catalog.js](../assets/js/model-catalog.js)。清單記錄模型 ID、發布日期、標準文字輸入與輸出費率、已公告調價、三語說明及官方來源。設定頁會把精選清單與金鑰查得到的模型取交集。標價以每百萬文字 tokens 的美元費率表示，實際帳單依供應商方案及用量計算。
+設定頁的均衡推薦、旗艦和快速省錢三檔定義在 [model-catalog.js](../assets/js/model-catalog.js)。清單記錄模型 ID、發布日期、標準文字輸入與輸出費率、已公告調價、三語說明及官方來源。設定頁會把精選清單與金鑰查得到的模型取交集。清單只收錄 `minReleasedOn`（目前為 2026-07-01，即 2026 年第三季起）當天或之後發布的一般文字模型，不含 legacy、已停用、語音或影片模型；`recommendModels` 會再依這個日期過濾一次。各家從符合條件的模型中，依標準文字費率挑出省錢、均衡與旗艦各一個。標價以每百萬文字 tokens 的美元費率表示，實際帳單依供應商方案及用量計算。

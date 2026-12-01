@@ -2,7 +2,8 @@
   "name": "line-msg-width-sim",
   "private": true,
   "scripts": {
-    "start": "node local-server.mjs"
+    "start": "node local-server.mjs",
+    "build:css": "npx -y tailwindcss@3.4.17 -c tailwind.config.js -i assets/css/tailwind.input.css -o assets/css/tailwind.css --minify"
   },
   "engines": {
     "node": ">=22"

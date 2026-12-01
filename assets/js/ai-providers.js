@@ -24,6 +24,24 @@ function saveAiConfig(provider, entry) {
   return config;
 }
 
+/**
+ * 把失敗的 API 回應轉成 Error。message 固定為「API HTTP 狀態碼」，
+ * detail 保存供應商回傳的錯誤說明（三家都放在 error.message），例如帳單欠款或金鑰無效。
+ */
+async function apiError(response) {
+  const error = new Error('API HTTP ' + response.status);
+  try {
+    const message = (await response.json())?.error?.message;
+    if (typeof message === 'string' && message.trim()) error.detail = message.trim().replace(/\s+/g, ' ').slice(0, 300);
+  } catch {}
+  return error;
+}
+
+/** 組合顯示用的錯誤原因：狀態碼加上供應商的說明。 */
+function describeApiError(error) {
+  return error.detail ? error.message + ' · ' + error.detail : error.message;
+}
+
 function providerHeaders(provider, key) {
   if (provider === 'gemini') return { 'x-goog-api-key': key };
   if (provider === 'openai') return { Authorization: 'Bearer ' + key };
@@ -43,7 +61,7 @@ async function listProviderModels(provider, key) {
   const signal = AbortSignal.timeout(15000);
   while (true) {
     const response = await fetch(url.href, { headers, signal, redirect: 'error' });
-    if (!response.ok) throw new Error('API HTTP ' + response.status);
+    if (!response.ok) throw await apiError(response);
     const data = await response.json();
     const entries = provider === 'gemini'
       ? (data.models ?? []).filter(model => model.supportedGenerationMethods?.includes('generateContent'))
@@ -63,12 +81,12 @@ async function listProviderModels(provider, key) {
   return [...models.values()];
 }
 
-/** 從精選清單挑出金鑰可用的模型，並依介面語言取出等級與說明。 */
+/** 從精選清單挑出金鑰可用、且在 minReleasedOn 之後發布的模型，並依介面語言取出等級與說明。 */
 function recommendModels(provider, available, lang) {
   const localized = value => typeof value === 'string' ? value : value?.[lang] ?? value?.['zh-Hant'] ?? '';
   const availableIds = new Set(available.map(model => model.id));
   return (modelCatalog.providers[provider] ?? [])
-    .filter(model => availableIds.has(model.id))
+    .filter(model => availableIds.has(model.id) && model.releasedOn >= modelCatalog.minReleasedOn)
     .map(model => ({
       ...model,
       description: localized(model.description),
@@ -113,7 +131,7 @@ async function requestWrap(config, text, limit, onResponse = () => {}) {
     method: 'POST', headers: { ...providerHeaders(provider, key), 'Content-Type': 'application/json' },
     body: JSON.stringify(body), signal: AbortSignal.timeout(45000), redirect: 'error'
   });
-  if (!response.ok) throw new Error('API HTTP ' + response.status);
+  if (!response.ok) throw await apiError(response);
   onResponse();
   const result = extract(await response.json());
   if (!preservesOriginal(text, result)) throw new Error(aiAlteredError);

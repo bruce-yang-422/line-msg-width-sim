@@ -400,7 +400,7 @@ async function runAiWrap(regenerate = false) {
     if (draftAiCache[activeDraft] === cache && inputEditor.value === text && !wrapPreview) previewAi(result);
   } catch (error) {
     const reason = error.message === aiAlteredError ? t('AI 修改了原文或回應不完整，已略過結果。')
-      : /^API HTTP \d+$/.test(error.message) ? error.message
+      : /^API HTTP \d+$/.test(error.message) ? describeApiError(error)
       : error.name === 'TypeError' || error.name === 'TimeoutError' ? t('AI 服務連線失敗或逾時。')
       : error.message || t('AI 拆行失敗');
     setAiStatus('{provider} 呼叫失敗 · {reason}', { provider: provider.label, reason });

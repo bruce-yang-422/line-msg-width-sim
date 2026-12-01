@@ -1,6 +1,8 @@
 // 推薦模型清單：等級、費率與三語說明。更新時請同步調整 verifiedOn 與 sources。
+// 只收錄 minReleasedOn 當天或之後發布的模型；recommendModels 也會再檢查一次。
 const modelCatalog = {
   "verifiedOn": "2026-12-01",
+  "minReleasedOn": "2026-07-01",
   "currency": "USD",
   "pricingUnit": "per_1000000_text_tokens",
   "pricingBasis": {
@@ -29,25 +31,6 @@ const modelCatalog = {
     "gemini": [
       {
         "tier": "balanced",
-        "id": "gemini-3.5-flash-lite",
-        "label": "Gemini 3.5 Flash-Lite",
-        "releasedOn": "2026-07-21",
-        "price": {
-          "input": 0.3,
-          "output": 2.5
-        },
-        "description": {
-          "zh-Hant": "適合一般通知、條列與短文。",
-          "en": "Good for everyday notices, lists, and short text.",
-          "ja": "一般的な通知、箇条書き、短文に適しています。"
-        },
-        "sources": {
-          "pricing": "https://aistudio.google.com/docs/pricing#gemini-3.5-flash-lite",
-          "release": "https://aistudio.google.com/docs/changelog#07-21-2026"
-        }
-      },
-      {
-        "tier": "flagship",
         "id": "gemini-3.8-flash",
         "label": "Gemini 3.8 Flash",
         "releasedOn": "2026-09-02",
@@ -56,9 +39,9 @@ const modelCatalog = {
           "output": 3.75
         },
         "description": {
-          "zh-Hant": "適合結構複雜的公告或長文。",
-          "en": "Good for complex announcements or long text.",
-          "ja": "構成が複雑なお知らせや長文に適しています。"
+          "zh-Hant": "適合一般公告、條列與混合格式文案。",
+          "en": "Good for general announcements, lists, and mixed-format drafts.",
+          "ja": "一般的なお知らせ、箇条書き、形式が混在した文面に適しています。"
         },
         "sources": {
           "pricing": "https://aistudio.google.com/docs/pricing#gemini-3.8-flash",
@@ -73,22 +56,41 @@ const modelCatalog = {
         ]
       },
       {
-        "tier": "economy",
-        "id": "gemini-3.1-flash-lite",
-        "label": "Gemini 3.1 Flash-Lite",
-        "releasedOn": "2026-05-07",
+        "tier": "flagship",
+        "id": "gemini-4-neon",
+        "label": "Gemini 4 Neon",
+        "releasedOn": "2026-11-18",
         "price": {
-          "input": 0.25,
-          "output": 1.5
+          "input": 3,
+          "output": 15
         },
         "description": {
-          "zh-Hant": "適合短文與重複性高的資料列。",
-          "en": "Good for short text and repetitive data rows.",
-          "ja": "短文や繰り返しの多いデータ行に適しています。"
+          "zh-Hant": "適合結構複雜的公告或長文。",
+          "en": "Good for complex announcements or long text.",
+          "ja": "構成が複雑なお知らせや長文に適しています。"
         },
         "sources": {
-          "pricing": "https://aistudio.google.com/docs/pricing#gemini-3.1-flash-lite",
-          "release": "https://aistudio.google.com/docs/changelog#05-07-2026"
+          "pricing": "https://aistudio.google.com/docs/pricing#gemini-4-neon",
+          "release": "https://aistudio.google.com/docs/changelog#11-18-2026"
+        }
+      },
+      {
+        "tier": "economy",
+        "id": "gemini-3.5-flash-lite",
+        "label": "Gemini 3.5 Flash-Lite",
+        "releasedOn": "2026-07-21",
+        "price": {
+          "input": 0.3,
+          "output": 2.5
+        },
+        "description": {
+          "zh-Hant": "適合短通知、條列與重複性高的資料列。",
+          "en": "Good for short notices, lists, and repetitive data rows.",
+          "ja": "短い通知、箇条書き、繰り返しの多いデータ行に適しています。"
+        },
+        "sources": {
+          "pricing": "https://aistudio.google.com/docs/pricing#gemini-3.5-flash-lite",
+          "release": "https://aistudio.google.com/docs/changelog#07-21-2026"
         }
       }
     ],
@@ -110,7 +112,8 @@ const modelCatalog = {
         "sources": {
           "pricing": "https://developers.openai.com/api/docs/models/gpt-6.2-sol",
           "release": "https://developers.openai.com/api/docs/changelog"
-        }
+        },
+        "maxInputTokensAtRate": 272000
       },
       {
         "tier": "flagship",
@@ -129,7 +132,8 @@ const modelCatalog = {
         "sources": {
           "pricing": "https://developers.openai.com/api/docs/models/gpt-6.2-astra",
           "release": "https://developers.openai.com/api/docs/changelog"
-        }
+        },
+        "maxInputTokensAtRate": 272000
       },
       {
         "tier": "economy",
@@ -148,7 +152,8 @@ const modelCatalog = {
         "sources": {
           "pricing": "https://developers.openai.com/api/docs/models/gpt-6-luna",
           "release": "https://developers.openai.com/api/docs/changelog"
-        }
+        },
+        "maxInputTokensAtRate": 272000
       }
     ],
     "claude": [

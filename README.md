@@ -30,7 +30,7 @@ LINE 氣泡寬度有限，一句話在發送後才折成兩行，常讓條列、
 3. 點「智慧拆行」，或使用「更多 → 全文拆行」處理一般段落。
 4. 確認預覽後按「套用」，再按「複製」取得文案。
 
-瀏覽器需支援 `Intl.Segmenter`。頁面透過 CDN 載入 Tailwind CSS，規則式拆行完全在瀏覽器內完成，無需 API 金鑰。
+瀏覽器需支援 `Intl.Segmenter`。Tailwind CSS 已預先編譯成 [tailwind.css](./assets/css/tailwind.css)，不從 CDN 載入腳本；規則式拆行完全在瀏覽器內完成，無需 API 金鑰。
 
 ### 選用 AI 拆行
 
@@ -68,6 +68,6 @@ npm start
 
 ## 取得協助與參與貢獻
 
-遇到問題或有功能建議，請到 [GitHub Issues](https://github.com/bruce-yang-422/line-msg-width-sim/issues) 回報。歡迎提交 Pull Request；修改介面文字時，請在 [translations.js](./assets/js/translations.js) 同步更新各語言翻譯，模型說明則在 [model-catalog.js](./assets/js/model-catalog.js)。修改 README 時請一併更新 [英文版](./README.en.md)。
+遇到問題或有功能建議，請到 [GitHub Issues](https://github.com/bruce-yang-422/line-msg-width-sim/issues) 回報。歡迎提交 Pull Request；修改介面文字時，請在 [translations.js](./assets/js/translations.js) 同步更新各語言翻譯，模型說明則在 [model-catalog.js](./assets/js/model-catalog.js)。調整 HTML 或 JS 裡的 Tailwind class 後，請執行 `npm run build:css` 重新編譯 CSS 並一併提交。修改 README 時請一併更新 [英文版](./README.en.md)。
 
 本專案由 [@bruce-yang-422](https://github.com/bruce-yang-422) 維護。

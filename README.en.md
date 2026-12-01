@@ -30,7 +30,7 @@ Widths are estimates. Actual wrapping in LINE still depends on the device, font,
 3. Click "Smart wrap", or open the more menu (⋯) and choose "Wrap all" for regular paragraphs.
 4. Review the preview, click "Apply", then click "Copy".
 
-Your browser must support `Intl.Segmenter`. The page loads Tailwind CSS from a CDN, and rule-based wrapping runs entirely in the browser with no API key.
+Your browser must support `Intl.Segmenter`. Tailwind CSS is precompiled into [tailwind.css](./assets/css/tailwind.css) instead of loading a script from a CDN, and rule-based wrapping runs entirely in the browser with no API key.
 
 ### Optional AI line breaking
 
@@ -68,6 +68,6 @@ For the width formula, line-breaking algorithm, preview styles, and key manageme
 
 ## Getting help and contributing
 
-Report bugs or suggest features in [GitHub Issues](https://github.com/bruce-yang-422/line-msg-width-sim/issues). Pull requests are welcome. When you change interface text, update every language in [translations.js](./assets/js/translations.js); model descriptions live in [model-catalog.js](./assets/js/model-catalog.js). When you change a README, update the [Traditional Chinese version](./README.md) as well.
+Report bugs or suggest features in [GitHub Issues](https://github.com/bruce-yang-422/line-msg-width-sim/issues). Pull requests are welcome. When you change interface text, update every language in [translations.js](./assets/js/translations.js); model descriptions live in [model-catalog.js](./assets/js/model-catalog.js). After changing Tailwind classes in the HTML or JS, run `npm run build:css` and commit the rebuilt CSS. When you change a README, update the [Traditional Chinese version](./README.md) as well.
 
 This project is maintained by [@bruce-yang-422](https://github.com/bruce-yang-422).

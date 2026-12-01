@@ -29,9 +29,11 @@ function element(tag, props = {}, ...children) {
 }
 
 function describeError(error) {
-  return /^API HTTP \d{3}$/.test(error.message)
-    ? t('無法載入模型清單，請確認金鑰權限或稍後再試。') + t('（{code}）', { code: error.message })
-    : t('無法連線到 AI 服務，請確認網路或稍後再試。');
+  if (!/^API HTTP \d{3}$/.test(error.message)) return t('無法連線到 AI 服務，請確認網路或稍後再試。');
+  // 有供應商說明時直接顯示，例如帳單欠款或金鑰無效；沒有時才用通用提示。
+  return error.detail
+    ? t('無法載入模型清單（{code}）：{detail}', { code: error.message, detail: error.detail })
+    : t('無法載入模型清單，請確認金鑰權限或稍後再試。') + t('（{code}）', { code: error.message });
 }
 
 document.title = t('AI 拆行設定');
