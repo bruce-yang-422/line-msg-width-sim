@@ -143,6 +143,19 @@ function getWrapResult(text, strictMode) {
   return wrapMessage(text, activeSafeLimit, strictMode, wrapMode === 'auto');
 }
 
+/** 預覽時在編輯器顯示拆行結果並設為唯讀；按「儲存」後以結果取代原文，按「取消」則還原原文。 */
+function showInEditor(text, previewing) {
+  if (inputEditor.value !== text) {
+    const scrollTop = inputEditor.scrollTop;
+    inputEditor.value = text;
+    inputEditor.scrollTop = scrollTop;
+  }
+  inputEditor.readOnly = previewing;
+  inputEditor.classList.toggle('is-previewing', previewing);
+  if (previewing) inputEditor.setAttribute('aria-describedby', 'wrapTarget');
+  else inputEditor.removeAttribute('aria-describedby');
+}
+
 // 轉義 HTML 防止 XSS
 function escapeHtml(str) {
   return str
@@ -154,10 +167,12 @@ function escapeHtml(str) {
 // 更新畫面渲染與逐行分析
 function updateSimulation() {
   const strictMode = chkStrictMode.checked;
-  const original = inputEditor.value;
+  // 原文一律以草稿為準；預覽期間編輯器只用來顯示拆行結果。
+  const original = drafts[activeDraft];
   updateAiControls();
   const text = wrapPreview ? getWrapResult(original, strictMode) : original;
   const hasChanges = wrapPreview && text !== original;
+  showInEditor(hasChanges ? text : original, hasChanges);
   editorActions.classList.toggle('hidden', hasChanges);
   editorActions.classList.toggle('flex', !hasChanges);
   wrapActions.classList.toggle('hidden', !hasChanges);
@@ -248,7 +263,7 @@ deviceBtns.forEach(btn => {
 
 // 一鍵將全形標點轉半形（省空間神器）
 document.getElementById('btnFormatPunctuation').addEventListener('click', () => {
-  let text = inputEditor.value;
+  let text = drafts[activeDraft];
   text = text
     .replace(/：\s*/g, ': ')
     .replace(/（/g, '(')
@@ -300,7 +315,7 @@ document.getElementById('btnFullWrapPreview').addEventListener('click', () => {
 });
 document.getElementById('btnApplyWrap').addEventListener('click', () => {
   if (!wrapPreview) return;
-  inputEditor.value = getWrapResult(inputEditor.value, chkStrictMode.checked);
+  inputEditor.value = getWrapResult(drafts[activeDraft], chkStrictMode.checked);
   if (wrapMode === 'ai') draftAiCache[activeDraft].set(inputEditor.value, { ...aiResult, text: inputEditor.value });
   updateDraft();
   inputEditor.focus();
@@ -354,7 +369,7 @@ function showAiReady() {
 }
 
 function updateAiControls() {
-  const cached = draftAiCache[activeDraft]?.has(inputEditor.value);
+  const cached = draftAiCache[activeDraft]?.has(drafts[activeDraft]);
   aiRegenerate.hidden = aiClear.hidden = !cached;
   aiButton.disabled = aiBusy || (!cached && !selectedProvider());
   aiRegenerate.disabled = aiBusy || !selectedProvider();
@@ -371,7 +386,7 @@ function previewAi(result) {
 
 async function runAiWrap(regenerate = false) {
   if (aiBusy) return;
-  const text = inputEditor.value;
+  const text = drafts[activeDraft];
   if (!text.trim() || text.length > 6000) {
     setAiStatus('AI 拆行需要 1 至 6000 個字元');
     return;
@@ -397,7 +412,7 @@ async function runAiWrap(regenerate = false) {
     const result = { text: wrapped, provider: provider.label };
     cache.set(text, result);
     setAiStatus('{provider} 已回傳 · 結果已暫存', { provider: provider.label });
-    if (draftAiCache[activeDraft] === cache && inputEditor.value === text && !wrapPreview) previewAi(result);
+    if (draftAiCache[activeDraft] === cache && drafts[activeDraft] === text && !wrapPreview) previewAi(result);
   } catch (error) {
     const reason = error.message === aiAlteredError ? t('AI 修改了原文或回應不完整，已略過結果。')
       : /^API HTTP \d+$/.test(error.message) ? describeApiError(error)

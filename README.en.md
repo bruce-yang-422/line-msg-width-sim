@@ -12,7 +12,7 @@ Preview LINE plain-text messages as chat bubbles, find lines that are likely to 
 
 - **Bubble preview**: Three bubble widths (narrow, standard, wide) that update as you type.
 - **Per-line width analysis**: Estimates each line's width by grapheme cluster, accounting for mixed CJK and Latin text, full-width punctuation, and compound emoji. Lines that may or will wrap are flagged.
-- **Rule-based line breaking**: "Smart wrap" targets lists and data rows; "Wrap all" handles every overlong line. Results appear in the preview first and are applied only after you confirm.
+- **Rule-based line breaking**: "Smart wrap" targets lists and data rows; "Wrap all" handles every overlong line. While previewing, the editor shows the result as read-only; click "Save" to replace the original, or "Cancel" to restore it.
 - **Multiple drafts**: Add, switch, and delete drafts. Content is saved in the current browser.
 - **Optional AI line breaking**: Bring your own Gemini, OpenAI GPT, or Claude API key to decide line breaks for announcements, articles, poems, and ads. Keys stay in your browser.
 - **Interface settings**: Traditional Chinese, English, and Japanese (including the AI settings page), with system, light, and dark themes.
@@ -28,7 +28,7 @@ Widths are estimates. Actual wrapping in LINE still depends on the device, font,
 1. Open <https://bubble.stack-base.com>, or download the repository and open [index.html](./index.html) in a browser.
 2. Paste your message and choose the width closest to your actual bubble.
 3. Click "Smart wrap", or open the more menu (⋯) and choose "Wrap all" for regular paragraphs.
-4. Review the preview, click "Apply", then click "Copy".
+4. Review the preview, click "Save", then click "Copy".
 
 Your browser must support `Intl.Segmenter`. Tailwind CSS is precompiled into [tailwind.css](./assets/css/tailwind.css) instead of loading a script from a CDN, and rule-based wrapping runs entirely in the browser with no API key.
 

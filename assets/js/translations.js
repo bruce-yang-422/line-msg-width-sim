@@ -51,7 +51,6 @@ const interfaceTranslations = new Map([
   ["載入範例",["Load example","サンプルを読み込む"]],
   ["開啟後，窄字元也以 1.0 單位計算",["Count narrow characters as 1 unit","幅の狭い文字を1単位で計算します"]],
   ["保守計算",["Conservative width","余裕を持って計算"]],
-  ["套用",["Apply","適用"]],
   ["取消",["Cancel","キャンセル"]],
   ["草稿暫存在此瀏覽器",["Drafts saved in this browser","下書きはこのブラウザーに保存されます"]],
   ["逐行寬度",["Line widths","行ごとの幅"]],
